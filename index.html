@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Crown Dash: jump, fly and flip through rhythm levels, build your own, and play levels made by other players.">
+<title>Crown Dash</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <button id="hudPause" class="hud-btn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <div id="pctWrap" class="bar-wrap"><div class="bar"><i id="barFill"></i></div><span id="pct">0%</span></div>
+    <div id="practiceBar" class="hidden">
+      <button id="cpAdd" class="cp add" aria-label="Place checkpoint"><svg viewBox="0 0 24 24"><path d="M12 2l7 10-7 10-7-10z"/></svg></button>
+      <button id="cpDel" class="cp del" aria-label="Remove checkpoint"><svg viewBox="0 0 24 24"><path d="M12 2l7 10-7 10-7-10z"/><path d="M6 6l12 12M18 6L6 18" stroke="#000" stroke-width="3"/></svg></button>
+    </div>
+    <div id="fps" class="hidden"></div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel pause-panel">
+      <h2 id="pTitle">Paused</h2>
+      <p id="pPct" class="muted"></p>
+      <div class="pause-btns">
+        <button class="btn big" id="pResume">▶ Resume</button>
+        <button class="btn" id="pRestart">↻ Restart</button>
+        <button class="btn alt" id="pPractice">Practice Mode</button>
+        <button class="btn ghost" id="pExit">Exit</button>
+      </div>
+      <div class="vols">
+        <label>Music <input type="range" id="pMusic" min="0" max="1" step="0.05"></label>
+        <label>Sounds <input type="range" id="pSfx" min="0" max="1" step="0.05"></label>
+      </div>
+      <p class="keys muted">Jump: tap, click, Space or ↑ · Pause: Esc · Practice: Z checkpoint, X remove</p>
+    </div>
+  </div>
+
+  <div id="complete" class="overlay hidden">
+    <div class="panel complete-panel">
+      <h2 id="cTitle" class="shine">Level Complete!</h2>
+      <div id="cStats" class="cstats"></div>
+      <div id="cCoins" class="ccoins"></div>
+      <div id="cReward" class="creward"></div>
+      <div class="pause-btns row">
+        <button class="btn" id="cReplay">Replay</button>
+        <button class="btn alt" id="cExit">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Name ============ -->
+  <section id="scr-name" class="screen hidden">
+    <div class="panel name-panel">
+      <div class="logo small"><span class="crown"></span>CROWN DASH</div>
+      <h2>What's your name?</h2>
+      <p class="muted">No sign up. Just pick a name. It's saved on this device.</p>
+      <input id="nameIn" maxlength="16" placeholder="Your name" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p id="nameErr" class="err"></p>
+      <button class="btn big" id="nameGo">Let's Go!</button>
+      <button class="link hidden" id="nameSkip">Play offline for now</button>
+      <p class="muted tiny">Same name as in Powder Rush, Crown Racers and Crown Chess.</p>
+    </div>
+  </section>
+
+  <!-- ============ Menu ============ -->
+  <section id="scr-menu" class="screen hidden">
+    <div class="menu-top">
+      <button class="chip" id="meChip"><canvas id="meIcon" width="28" height="28"></canvas><span id="meName">Player</span><svg id="meCheck" class="vb hidden" viewBox="0 0 24 24"><path d="M12 1l2.6 2.2 3.4-.3.9 3.3 3 1.7-1.2 3.2 1.2 3.2-3 1.7-.9 3.3-3.4-.3L12 23l-2.6-2.2-3.4.3-.9-3.3-3-1.7 1.2-3.2L2.1 9.7l3-1.7.9-3.3 3.4.3z" fill="#1d9bf0"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="chip stats"><span class="st"><i class="i-star"></i><b id="mStars">0</b></span><span class="st"><i class="i-coin"></i><b id="mCoins">0</b></span></div>
+      <button class="chip round" id="mSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 00-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 001.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 001.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="logo"><span class="crown"></span>CROWN DASH</div>
+    <div class="menu-main">
+      <button class="mbtn side" id="mIcons"><canvas id="mIconPrev" width="64" height="64"></canvas><span>Icons</span></button>
+      <button class="mbtn play" id="mPlay" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="mbtn side" id="mCreate"><svg viewBox="0 0 24 24"><path d="M3 17.3V21h3.8L17.8 9.9l-3.8-3.7zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.7 3.8z"/></svg><span>Create</span></button>
+    </div>
+    <button class="btn online-btn" id="mOnline"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 6h-3a15.7 15.7 0 00-1.4-3.6A8 8 0 0118.9 8zM12 4a14 14 0 011.9 4h-3.8A14 14 0 0112 4zM4.3 14a8.2 8.2 0 010-4h3.4a16.5 16.5 0 000 4zm.8 2h3a15.7 15.7 0 001.4 3.6A8 8 0 015.1 16zm3-8h-3a8 8 0 014.4-3.6A15.7 15.7 0 008.1 8zM12 20a14 14 0 01-1.9-4h3.8A14 14 0 0112 20zm2.3-6H9.7a14.7 14.7 0 010-4h4.6a14.7 14.7 0 010 4zm.3 5.6a15.7 15.7 0 001.4-3.6h3a8 8 0 01-4.4 3.6zm1.7-5.6a16.5 16.5 0 000-4h3.4a8.2 8.2 0 010 4z" fill="currentColor"/></svg>Online Levels</button>
+    <div class="credit"><img src="img/logo.webp" alt="AD logo"><i></i><span>MADE BY ABDULLOH</span></div>
+  </section>
+
+  <!-- ============ Main levels ============ -->
+  <section id="scr-levels" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>Main Levels</h2><span></span></header>
+    <div class="lv-carousel">
+      <button class="arrow" id="lvPrev" aria-label="Previous">‹</button>
+      <div class="lv-card" id="lvCard"></div>
+      <button class="arrow" id="lvNext" aria-label="Next">›</button>
+    </div>
+    <div class="dots" id="lvDots"></div>
+  </section>
+
+  <!-- ============ My levels ============ -->
+  <section id="scr-create" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>My Levels</h2><button class="btn small" id="crNew">+ New Level</button></header>
+    <div class="list" id="crList"></div>
+  </section>
+
+  <!-- ============ Online ============ -->
+  <section id="scr-online" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>Online Levels</h2><span></span></header>
+    <form class="search" id="onForm"><input id="onQ" placeholder="Search levels, creators or level ID" autocomplete="off"><button class="btn small" type="submit">Search</button></form>
+    <div class="tabs" id="onTabs">
+      <button data-s="featured" class="on">Featured</button><button data-s="recent">Recent</button><button data-s="liked">Most Liked</button><button data-s="played">Most Played</button><button data-s="mine">My Uploads</button>
+    </div>
+    <div class="chips" id="onDiff"></div>
+    <div class="list" id="onList"></div>
+    <button class="btn ghost hidden" id="onMore">Load more</button>
+  </section>
+
+  <!-- ============ Level info ============ -->
+  <section id="scr-info" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>Level</h2><span></span></header>
+    <div class="info" id="infoBody"></div>
+  </section>
+
+  <!-- ============ Icons ============ -->
+  <section id="scr-icons" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>Icons</h2><span></span></header>
+    <div class="icons">
+      <div class="ic-prev" id="icPrev"></div>
+      <h3>Design</h3><div class="ic-grid" id="icDesigns"></div>
+      <h3>Main color</h3><div class="ic-cols" id="icC1"></div>
+      <h3>Second color</h3><div class="ic-cols" id="icC2"></div>
+    </div>
+  </section>
+
+  <!-- ============ Settings ============ -->
+  <section id="scr-settings" class="screen hidden">
+    <header class="bar-head"><button class="back" data-back aria-label="Back">‹</button><h2>Settings</h2><span></span></header>
+    <div class="settings">
+      <label class="srow">Music <input type="range" id="sMusic" min="0" max="1" step="0.05"></label>
+      <label class="srow">Sounds <input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
+      <label class="srow"><span>Show percent</span><input type="checkbox" id="sPct" class="tog"></label>
+      <label class="srow"><span>Auto checkpoints in practice</span><input type="checkbox" id="sAuto" class="tog"></label>
+      <label class="srow"><span>Low detail (faster on old phones)</span><input type="checkbox" id="sLow" class="tog"></label>
+      <label class="srow"><span>Show FPS</span><input type="checkbox" id="sFps" class="tog"></label>
+      <div class="srow"><span>Player name: <b id="sName"></b></span><button class="btn small" id="sRename">Change</button></div>
+      <div class="srow stats" id="sStats"></div>
+      <p class="muted tiny">Controls: tap, click, Space, W or ↑ to jump. Esc pauses. In practice: Z places a checkpoint, X removes it.</p>
+    </div>
+  </section>
+
+  <!-- ============ Editor ============ -->
+  <div id="editor" class="hidden">
+    <div class="ed-top">
+      <button class="eb" id="edExit" title="Save and exit">‹ Exit</button>
+      <button class="eb" id="edUndo" title="Undo (Ctrl+Z)">↶</button>
+      <button class="eb" id="edRedo" title="Redo (Ctrl+Y)">↷</button>
+      <div class="ed-title"><b id="edName"></b><span id="edCount"></span></div>
+      <button class="eb" id="edSettings" title="Level settings">⚙</button>
+      <button class="eb play" id="edPlay" title="Playtest">▶</button>
+    </div>
+    <div class="ed-side">
+      <button class="eb mode" id="edM_build">Build</button>
+      <button class="eb mode" id="edM_edit">Edit</button>
+      <button class="eb mode" id="edM_delete">Delete</button>
+      <button class="eb etog" id="edSwipe" title="Swipe to place, select or delete many">Swipe</button>
+      <button class="eb" id="edZoomIn" title="Zoom in">＋</button>
+      <button class="eb" id="edZoomOut" title="Zoom out">－</button>
+    </div>
+    <div class="ed-bottom">
+      <div id="edBuild">
+        <div class="ed-tabs" id="edTabs"></div>
+        <div class="ed-pal" id="edPal"></div>
+      </div>
+      <div id="edEdit" class="hidden">
+        <div class="ed-info" id="eaInfo"></div>
+        <div class="ed-actions">
+          <button class="eb" id="eaRotL" title="Rotate left">⟲</button><button class="eb" id="eaRotR" title="Rotate right">⟳</button>
+          <button class="eb" id="eaL">←</button><button class="eb" id="eaU">↑</button><button class="eb" id="eaD">↓</button><button class="eb" id="eaR">→</button>
+          <button class="eb etog" id="eaHalf" title="Move by half a block">½</button>
+          <button class="eb" id="eaCopy" title="Copy">Copy</button>
+          <button class="eb" id="eaColor">Color</button>
+          <button class="eb danger" id="eaDel">Delete</button>
+          <button class="eb" id="eaNone">Deselect</button>
+          <button class="eb" id="eaAll">All</button>
+        </div>
+      </div>
+      <div id="edDeleteHint" class="ed-info hidden">Tap an object to delete it. Turn on Swipe to delete many.</div>
+    </div>
+  </div>
+
+  <div id="modal"><div class="panel modal-panel" id="modalBody"></div></div>
+  <div id="toast"></div>
+  <div id="rotate" class="hidden"><div class="panel"><div class="phone-ico"></div><p>Turn your phone sideways for the best view.</p><button class="btn small" id="rotOk">OK</button></div></div>
+  <div id="boot"><div class="logo"><span class="crown"></span>CROWN DASH</div><div class="loadbar"><i></i></div></div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
