@@ -1,0 +1,10 @@
+{
+  "name": "Crown Dash",
+  "short_name": "Crown Dash",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#14123a",
+  "theme_color": "#14123a",
+  "icons": [{ "src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

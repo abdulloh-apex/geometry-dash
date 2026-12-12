@@ -1,0 +1,9 @@
+{
+  "name": "crown-dash",
+  "private": true,
+  "type": "module",
+  "description": "Crown Dash - a rhythm platformer that runs in the browser",
+  "scripts": {
+    "levels": "node tools/build-levels.mjs"
+  }
+}
